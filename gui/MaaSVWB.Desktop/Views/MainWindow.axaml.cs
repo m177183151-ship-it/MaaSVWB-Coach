@@ -23,6 +23,12 @@ public partial class MainWindow : Window
         DeckHubPanel.TrackerRequested += () => WorkspaceTabs.SelectedItem = TrackerTab;
     }
 
+    internal void StartCoach()
+    {
+        WorkspaceTabs.SelectedItem = CoachTab;
+        CoachPanel.ConnectDesktop();
+    }
+
     internal void Configure(MainWindowViewModel model)
     {
         _model = model;

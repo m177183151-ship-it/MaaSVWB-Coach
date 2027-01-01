@@ -7,6 +7,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'agent'))
 def main():
     from coach import store
     cmd=sys.argv[1]
+    if cmd=='watch':
+        from coach.window import run
+        return run(sys.argv[2],int(sys.argv[3]) if len(sys.argv)>3 else 0)
     if cmd=='train':
         from coach.train import main as train
         sys.argv.pop(1)

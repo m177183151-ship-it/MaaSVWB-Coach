@@ -60,6 +60,8 @@ def plan(data):
     return '\n\n'.join(lines)
 
 def present(s,source):
+    if s.get('phase')=='home':
+        return dict(summary='已识别主界面',advice='等待对局画面。')
     if not s:
         return {'summary':'画面未确认，等待可识别的战场','advice':'暂无建议'}
     stats=s.get('stats',{})
@@ -97,7 +99,8 @@ def signature(s):
             [(c.get('id'),c.get('cost')) for c in s.get('hand',[])],s.get('events'),s.get('outcome'))
 
 class Live:
-    def __init__(self):
+    def __init__(self,dest=HOME/"live.json"):
+        self.dest=dest
         self.last=self.committed=None
 
     def publish(self,s):
@@ -110,7 +113,7 @@ class Live:
             if self.committed!=sig:
                 record('实战',out)
                 self.committed=sig
-        save(HOME/'live.json',out)
+        save(self.dest,out)
 
     def observe(self,runner,frame):
         if runner._phase_hits<2 or frame is None or runner._pending_phase!=runner.phase or runner.phase not in PHASES:

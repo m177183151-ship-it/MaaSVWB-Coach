@@ -28,11 +28,12 @@
                 <StackPanel Spacing="10">
                   <TextBlock Classes="section" Text="战场读数"/>
                   <WrapPanel>
+                    <ToggleButton x:Name="Desktop" Content="直连游戏窗口" Click="ToggleDesktop" Margin="0,0,8,4"/>
                     <ToggleButton x:Name="Listen" Content="跟随记牌器" Click="ToggleLive" Margin="0,0,8,4"/>
                     <Button Content="打开截图" Click="Photo" Margin="0,0,8,4"/>
                     <Button Content="悬浮提示" Click="Overlay" Margin="0,0,8,4"/>
                   </WrapPanel>
-                  <TextBlock x:Name="Snapshot" TextWrapping="Wrap" LineHeight="23" Text="请在「记牌器」开始独立监听，然后开启跟随。也可以直接选择本地战局截图。"/>
+                  <TextBlock x:Name="Snapshot" TextWrapping="Wrap" LineHeight="23" Text="高清版、Steam 或 Epic 可直连游戏窗口。安卓模拟器请在「记牌器」开始独立监听，再开启跟随。"/>
                   <Button Content="复制到核对区" Click="CopyState"/>
                 </StackPanel>
               </Border>

@@ -42,7 +42,8 @@ public partial class App : Application
             async void FirstOpen(object? sender, EventArgs e)
             {
                 window.Opened -= FirstOpen;
-                if (notice != null)
+                if (desktop.Args is ["--coach"]) window.StartCoach();
+                else if (notice != null)
                     await window.ShowUpdateNoticeAsync(notice);
                 else if (launch)
                     await viewModel.LaunchWindowsAsync(new("launcher",

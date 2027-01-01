@@ -112,6 +112,10 @@ def scan(frame,phase=None):
     a=normalize(frame)
     if a is None:
         return {}
+    if phase is None:
+        tabs=recognize([a[-83:-26,x-81:x+81] for x in (772,960,1148)])
+        if sum(k==text and score>.85 for (text,score),k in zip(tabs,['竞技场','主界面','卡牌']))>=2:
+            return dict(phase='home')
     data=read(SAMPLE,{})
     ref=data.get('ref',{})
     fan=data.get('fanDB',{})
@@ -147,6 +151,8 @@ def scan(frame,phase=None):
         if k=='phase':
             if not phase and '对手' in text and score>.8:
                 phase='opponent'
+            elif not phase and ('结束' in text or '結束' in text) and score>.85:
+                phase='playing'
             continue
         if k in ('pp','theirPP'):
             match=re.fullmatch(r'(\d{1,2})\s*/\s*(\d{1,2})',text)

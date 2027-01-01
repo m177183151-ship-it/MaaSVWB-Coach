@@ -15,6 +15,7 @@ public static class DesktopStartup
     internal static int? Prepare(string[] args, bool elevated, Func<bool, Guid?, bool> enter,
         Func<bool, bool, bool, int> request)
     {
+        if (args is ["--coach"]) return enter(false, null) ? null : 0;
         var windows = WindowsProfile(args);
         bool admin = args.Contains("--windows-admin"), child = args.Contains("--require-admin");
         bool launch = args.Contains("--start-game"), foreground = args.Contains("--launcher-foreground");
@@ -43,7 +44,7 @@ public static class DesktopStartup
     }
 
     internal static bool ShouldRunDaily(string[]? args, DesktopPreferences preferences, bool standardProfile) =>
-        standardProfile && preferences.RunDailyOnLaunch && args is not ["--no-admin"];
+        standardProfile && preferences.RunDailyOnLaunch && args is not (["--no-admin"] or ["--coach"]);
 
     public static string LoginCommand(string path)
     {

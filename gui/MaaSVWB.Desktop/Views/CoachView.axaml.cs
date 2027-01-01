@@ -48,6 +48,36 @@ public partial class CoachView : UserControl
     private readonly TextBlock _message = new() { Margin = new(16), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private DateTime _since;
+    private string? _token;
+    internal void ConnectDesktop()
+    {
+        if (Desktop.IsChecked==true) return;
+        Desktop.IsChecked=true;
+        ToggleDesktop(this, new RoutedEventArgs());
+    }
+    private async void ToggleDesktop(object? sender, RoutedEventArgs e)
+    {
+        if (Desktop.IsChecked!=true) { Freeze(); return; }
+        Listen.IsChecked=false;
+        var id=Guid.NewGuid().ToString("N");
+        _token=id;
+        _since=DateTime.UtcNow;
+        _timer.Start();
+        Refresh();
+        try { await CoachProcess.Run("watch",id); }
+        catch (Exception ex)
+        {
+            if (_token==id) { Freeze(); Info.Text=ex.Message; }
+        }
+    }
+    private void EndWindow()
+    {
+        Desktop.IsChecked=false;
+        _token=null;
+        try { File.Delete(Path.Combine(CoachProcess.Home,"window.listen")); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
     public CoachView()
     {
         InitializeComponent();
@@ -55,6 +85,7 @@ public partial class CoachView : UserControl
     }
     private void ToggleLive(object? sender, RoutedEventArgs e)
     {
+        EndWindow();
         if (Listen.IsChecked == true)
         {
             _since = DateTime.UtcNow;
@@ -65,6 +96,7 @@ public partial class CoachView : UserControl
     }
     private void Freeze()
     {
+        EndWindow();
         _timer.Stop();
         Listen.IsChecked = false;
         Info.Text = "已冻结当前读数。重新开启跟随可更新局面。";
@@ -74,16 +106,20 @@ public partial class CoachView : UserControl
         try
         {
             Directory.CreateDirectory(CoachProcess.Home);
-            File.WriteAllText(Path.Combine(CoachProcess.Home, "listen"), "1");
-            var time = File.GetLastWriteTimeUtc(Path.Combine(CoachProcess.Home,"live.json"));
+            string file = _token==null ? "live.json" : "window.json";
+            var marker=Path.Combine(CoachProcess.Home,_token==null?"listen":"window.listen");
+            if (File.Exists(marker) && File.ReadAllText(marker)==(_token??"1"))
+                File.SetLastWriteTimeUtc(marker,DateTime.UtcNow);
+            else File.WriteAllText(marker,_token??"1");
+            var time = File.GetLastWriteTimeUtc(Path.Combine(CoachProcess.Home,file));
             if (time < _since || (DateTime.UtcNow-time).TotalSeconds > 5)
             {
-                Snapshot.Text = "等待记牌器的独立监听帧，请在记牌器中连接设备并启动监听。";
+                Snapshot.Text = _token!=null ? "正在连接游戏窗口…" : "等待记牌器的独立监听帧，请在记牌器中连接设备并启动监听。";
                 _fields = null;
                 Advice.Text = _message.Text = "没有新画面，已清空建议。";
                 return;
             }
-            Display(CoachProcess.Load("live.json")!);
+            Display(CoachProcess.Load(file)!);
         }
         catch (Exception ex) { Info.Text = ex.Message; }
     }
