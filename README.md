@@ -1,3 +1,7 @@
+> **MaaSVWB-Coach 测试分支**　[使用说明](COACH.md) · [训练教程](TRAINING.md) · [测试与模型报告](VERIFICATION.md) · [进度与待办](PROGRESS.md)
+>
+> 下方为上游项目介绍，原版发行链接不包含教练改动。
+
 <!-- markdownlint-disable -->
 <div align="center">
 
