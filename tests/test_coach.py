@@ -90,4 +90,3 @@ class CoachChecks(unittest.TestCase):
     def test_unknown_and_blocked(self):
         from coach.service import plan
         self.assertIn('没有可计算',plan(dict(cards='苇剑:?,伽罗塔德:1',pp='10',me=10,them=5,slots=3)))
-
