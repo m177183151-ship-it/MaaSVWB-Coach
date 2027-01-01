@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="MaaSVWB.Desktop.Views.CoachView">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource SvAccentStrongBrush}"/>
+    </Style>
+    <Style Selector="Border.sheet">
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="{DynamicResource SvSurfaceBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SvBorderBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid Margin="22,16" RowDefinitions="Auto,*,Auto" RowSpacing="10">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="AI 实战教练" FontSize="24" FontWeight="Bold"/>
+      <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="仅读取画面   /   本地计算   /   手动操作"/>
+    </Grid>
+    <TabControl Grid.Row="1">
+      <TabItem Header="战场与斩杀">
+        <ScrollViewer>
+          <Grid Margin="0,12,8,12" ColumnDefinitions="1.08*,*" ColumnSpacing="14">
+            <StackPanel Spacing="12">
+              <Border Classes="sheet">
+                <StackPanel Spacing="10">
+                  <TextBlock Classes="section" Text="战场读数"/>
+                  <WrapPanel>
+                    <ToggleButton x:Name="Listen" Content="跟随记牌器" Click="ToggleLive" Margin="0,0,8,4"/>
+                    <Button Content="打开截图" Click="Photo" Margin="0,0,8,4"/>
+                    <Button Content="悬浮提示" Click="Overlay" Margin="0,0,8,4"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="Snapshot" TextWrapping="Wrap" LineHeight="23" Text="请在「记牌器」开始独立监听，然后开启跟随。也可以直接选择本地战局截图。"/>
+                  <Button Content="复制到核对区" Click="CopyState"/>
+                </StackPanel>
+              </Border>
+              <Border Classes="sheet">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section" Text="手动核对"/>
+                  <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                    <StackPanel><TextBlock Text="己方生命"/><TextBox x:Name="Me"/></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Text="对方生命"/><TextBox x:Name="Them"/></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Text="当前 PP"/><TextBox x:Name="PP"/></StackPanel>
+                    <StackPanel Grid.Column="3"><TextBlock Text="墓场"/><TextBox x:Name="Grave"/></StackPanel>
+                  </Grid>
+                  <TextBlock Text="手牌按顺序输入，逗号分隔。未知位保留 ?"/>
+                  <TextBox x:Name="Cards" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" Watermark="牌名或 ID:现费"/>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel><TextBlock Text="剩余场位"/><TextBox x:Name="Slots"/></StackPanel>
+                    <StackPanel Grid.Column="1"><TextBlock Text="可直接攻击的场攻"/><TextBox x:Name="Attack"/></StackPanel>
+                  </Grid>
+                  <CheckBox x:Name="OpenLane" Content="已确认无守护等阻挡，允许攻击主战者"/>
+                  <Button Content="计算并保存本次核对" Click="Plan"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="12">
+              <Border Classes="sheet">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="section" Text="伤害路线   /   最多三条"/>
+                  <TextBlock x:Name="Advice" LineHeight="24" TextWrapping="Wrap" Text="等待已核对的局面。"/>
+                </StackPanel>
+              </Border>
+              <Border Classes="sheet">
+                <StackPanel Spacing="8">
+                  <TextBlock Classes="section" Text="计算范围"/>
+                  <TextBlock TextWrapping="Wrap" LineHeight="23" Text="仅计演唱会、苇剑、伽罗塔德、队长、炸裂、蛇神六种直伤或疾驰模式与已确认场攻。可直接输入这些简称。"/>
+                  <TextBlock TextWrapping="Wrap" LineHeight="23" Text="按通常生命上限 20 估算。未计算清场、进化、减伤、额外触发及新增墓场。未知现费跳过，空位未知时跳过随从。"/>
+                  <TextBlock TextWrapping="Wrap" Classes="caption" Text="匹配分仅反映识别相似度。手动试算后会停止跟随，避免新读数覆盖结果。"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="卡库与对手">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="0,16" RowSpacing="12">
+          <TextBlock Classes="section" Text="本地卡库与牌组匹配"/>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="Query" Watermark="查卡输入关键词，匹配牌组输入公开卡名或 ID，用逗号分隔"/>
+            <Button Grid.Column="1" Content="查卡" Click="Lookup"/>
+            <Button Grid.Column="2" Content="匹配牌组" Click="Opponent"/>
+          </Grid>
+          <ScrollViewer Grid.Row="2"><TextBlock x:Name="Results" TextWrapping="Wrap" LineHeight="24"/></ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="对局复盘">
+        <Grid RowDefinitions="Auto,*" Margin="0,16" RowSpacing="12">
+          <Button Content="读取最近 30 条局面与建议" Click="Review"/>
+          <ScrollViewer Grid.Row="1"><TextBlock x:Name="Log" TextWrapping="Wrap" LineHeight="23"/></ScrollViewer>
+        </Grid>
+      </TabItem>
+    </TabControl>
+    <TextBlock Grid.Row="2" Classes="caption" x:Name="Info" TextWrapping="Wrap"/>
+  </Grid>
+</UserControl>

@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="MaaSVWB.Desktop.Views.TrainingView">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="26,18">
+      <TextBlock Text="AI 训练中心" FontSize="24" FontWeight="Bold"/>
+      <TextBlock Text="离线伤害专项   /   六种动作   /   双人轮流决策    ·    场次及评估仅适用于此练习环境" TextWrapping="Wrap"/>
+      <Border Background="{DynamicResource SvSurfaceBrush}" CornerRadius="12" Padding="20">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="Status" FontSize="19" Foreground="{DynamicResource SvAccentStrongBrush}" Text="尚未开始训练"/>
+          <ProgressBar x:Name="Progress" Maximum="1" Height="9"/>
+          <TextBlock x:Name="Metrics" TextWrapping="Wrap" LineHeight="24"/>
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
+            <TextBlock Text="新增局数" VerticalAlignment="Center"/>
+            <ComboBox Grid.Column="1" x:Name="Goal" HorizontalAlignment="Stretch" SelectedIndex="0">
+              <ComboBoxItem>1,000</ComboBoxItem><ComboBoxItem>10,000</ComboBoxItem><ComboBoxItem>100,000</ComboBoxItem>
+              <ComboBoxItem>1,000,000</ComboBoxItem><ComboBoxItem>10,000,000</ComboBoxItem><ComboBoxItem>持续训练</ComboBoxItem>
+            </ComboBox>
+            <TextBlock Grid.Column="2" Text="并发数（0 自动）" VerticalAlignment="Center"/>
+            <NumericUpDown Grid.Column="3" x:Name="Workers" Minimum="0" Maximum="4" Value="0" Width="96"/>
+            <Button Grid.Column="4" Content="开始 / 断点续训" Click="Start"/>
+          </Grid>
+          <WrapPanel>
+            <Button Content="暂停" Click="Pause" Margin="0,0,8,0"/>
+            <Button Content="继续" Click="Resume" Margin="0,0,8,0"/>
+            <Button Content="保存模型" Click="SaveModel" Margin="0,0,8,0"/>
+            <Button Content="停止并评估" Click="Stop"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+        <Border Background="{DynamicResource SvSurfaceBrush}" CornerRadius="12" Padding="18">
+          <StackPanel Spacing="12">
+            <TextBlock FontSize="17" FontWeight="SemiBold" Text="总损失   /   最近 64 次更新"/>
+            <Viewbox Stretch="Uniform">
+              <Canvas Width="380" Height="90" ClipToBounds="True">
+                <Polyline x:Name="Curve" Stroke="{DynamicResource SvAccentStrongBrush}" StrokeThickness="2"/>
+              </Canvas>
+            </Viewbox>
+            <TextBlock x:Name="Loss"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="{DynamicResource SvSurfaceBrush}" CornerRadius="12" Padding="18">
+          <StackPanel Spacing="12">
+            <TextBlock FontSize="17" FontWeight="SemiBold" Text="交换先后手评估"/>
+            <TextBlock x:Name="Evaluation" TextWrapping="Wrap" LineHeight="24"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <TextBlock x:Name="Active" FontWeight="SemiBold" Text="模型管理"/>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <ComboBox x:Name="Versions" HorizontalAlignment="Stretch"/>
+        <Button Grid.Column="1" Content="刷新版本" Click="RefreshVersions"/>
+        <Button Grid.Column="2" Content="用于同分排序" Click="SelectModel"/>
+        <Button Grid.Column="3" Content="停用模型" Click="DisableModel"/>
+      </Grid>
+      <TextBlock x:Name="Note" TextWrapping="Wrap" Text="后台训练自动保存断点。选择历史版本可回滚推荐排序，训练始终接续最近一次保存的断点。"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
