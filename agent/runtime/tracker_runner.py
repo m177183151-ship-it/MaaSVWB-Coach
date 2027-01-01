@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
+import logging
 from collections import Counter
 from typing import Any
 
@@ -120,6 +122,7 @@ class TrackerRunner:
 
     def _observe_hand(self, frame) -> None:
         observation = self.observer.observe(frame)
+        self.coach_hand = observation
         if self.session.observe(observation):
             if self._first_hand is None:
                 self._first_hand = observation
@@ -182,6 +185,8 @@ class TrackerRunner:
 
     def run(self) -> None:
         self.commands.start()
+        coach=None
+        marker=Path(__file__).resolve().parents[2]/'config/coach/listen'
         self.session.publish("waiting", "监听已启动，请从开局开始并在己方回合展开手牌")
         try:
             while not self.backend.is_stopping():
@@ -190,7 +195,19 @@ class TrackerRunner:
                     if command is None:
                         break
                     self.apply_input(command)
-                self.tick(self.backend.capture_frame())
+                frame=self.backend.capture_frame()
+                self.coach_hand=None
+                self.tick(frame)
+                try:
+                    if marker.is_file() and time.time()-marker.stat().st_mtime < 8:
+                        if coach is None:
+                            from coach.service import Live
+                            coach=Live()
+                        coach.observe(self,frame)
+                    else:
+                        coach=None
+                except Exception:
+                    logging.getLogger(__name__).exception("教练暂时无法读取本帧")
                 time.sleep(0.5)
         finally:
             self.session.invalidate("监听已停止，显示最后一次估计", "stopped")
