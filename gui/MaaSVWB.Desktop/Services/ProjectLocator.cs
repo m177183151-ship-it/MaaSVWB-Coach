@@ -112,6 +112,22 @@ public static class ProjectLocator
 
     public static string FindAdb()
     {
+        // Non-default drives are recorded by the MuMu machine installer.
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\MuMuPlayer");
+            if (key?.GetValue("InstallLocation") is string root && Path.IsPathFullyQualified(root)
+                && !root.StartsWith(@"\\", StringComparison.Ordinal))
+            {
+                var adb = Path.Combine(root, "nx_main", "adb.exe");
+                if (File.Exists(adb)) return adb;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            // A locked-down registry must not block the existing fallbacks.
+        }
         var candidates = new[]
         {
             @"C:\Program Files\Netease\MuMuPlayer-12.0\nx_device\12.0\shell\adb.exe",
