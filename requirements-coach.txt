@@ -1,0 +1,4 @@
+-r requirements.txt
+opencv-python-headless>=4.10
+psutil>=6
+torch>=2.6
