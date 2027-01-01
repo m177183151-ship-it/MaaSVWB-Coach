@@ -4,7 +4,6 @@ import sqlite3
 import os
 import time
 import tempfile
-import hashlib
 
 ROOT = Path(__file__).resolve().parents[2]
 HOME = ROOT / 'config' / 'coach'

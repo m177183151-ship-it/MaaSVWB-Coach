@@ -66,6 +66,8 @@ def present(s,source):
     hand=s.get('hand',[])
     phase=s.get('phase')
     text=[f"{source}  ·  {PHASES.get(phase,'回合未知')}  ·  {s.get('layout','未知')}  ·  第 {s.get('turn','?')} 回合"]
+    if s.get('outcome'):
+        text.append('结算  '+s['outcome'])
     keys=list(LABELS)
     for i in range(0,len(keys),4):
         text.append('    '.join(f"{LABELS[k]} {stats.get(k,'?')}" for k in keys[i:i+4]))
@@ -92,7 +94,7 @@ def present(s,source):
 
 def signature(s):
     return (s.get('phase'),s.get('layout'),s.get('turn'),s.get('stats'),
-            [(c.get('id'),c.get('cost')) for c in s.get('hand',[])],s.get('events'))
+            [(c.get('id'),c.get('cost')) for c in s.get('hand',[])],s.get('events'),s.get('outcome'))
 
 class Live:
     def __init__(self):
@@ -111,7 +113,7 @@ class Live:
         save(HOME/'live.json',out)
 
     def observe(self,runner,frame):
-        if runner._phase_hits<2 or frame is None or runner.phase not in PHASES:
+        if runner._phase_hits<2 or frame is None or runner._pending_phase!=runner.phase or runner.phase not in PHASES:
             self.publish({})
             return
         from .vision import scan
@@ -122,6 +124,11 @@ class Live:
         session=runner.session
         result.update(turn=session.turn,events=session.history)
         stats=result['stats']
+        if runner.phase=='ended':
+            from pipeline_nodes import BATTLE_VICTORY, BATTLE_DEFEAT
+            won=runner.backend.probe(BATTLE_VICTORY,frame)
+            lost=runner.backend.probe(BATTLE_DEFEAT,frame)
+            result['outcome']='胜' if won and not lost else '负' if lost and not won else '未知'
         if runner.phase=='playing':
             backend=runner.backend
             for side in ('ally','enemy'):
@@ -134,8 +141,17 @@ class Live:
                     stats['ward']=list(wards)
             obs=runner.coach_hand
             if obs and obs.complete and obs.cards:
-                result.update(layout='展开 · Maa',hand=[dict(id=o.card.card_id,name=o.name,
-                     cost=o.card.observed_cost,score=o.score) for o in obs.cards])
+                # HandObserver's observed_cost is the catalog base. Keep only actual gem OCR.
+                gems=result.get('hand',[]) if result.get('layout')=='展开' else []
+                merged=[]
+                for index,item in enumerate(obs.cards):
+                    gem=gems[index] if len(gems)==len(obs.cards) else {}
+                    cid=item.card.card_id
+                    if gem.get('id') and gem['id']!=cid:
+                        cid=None
+                    merged.append(dict(id=cid,name=item.name if cid else None,
+                        cost=gem.get('cost') if cid else None,score=item.score if cid else 0))
+                result.update(layout='展开 · Maa',hand=merged)
                 stats['handSize']=len(obs.cards)
         deck=session.tracker
         if deck.total_remaining and not (deck.unknown_count or deck.pending_gain or deck.pending_loss):

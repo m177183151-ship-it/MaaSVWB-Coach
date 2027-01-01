@@ -29,6 +29,8 @@ def select(name):
     save(MODELS/'active.json',model)
 
 def run(amount,workers):
+    if amount<0 or not 0<=workers<=4:
+        raise ValueError('局数或并发数超出范围')
     import torch
     from torch import nn
     torch.set_num_threads(1)
