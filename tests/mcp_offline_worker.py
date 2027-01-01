@@ -20,6 +20,7 @@ from pipeline_nodes import (
 )
 from runtime.backend import MaaBackend, ObservedBoardState
 from runtime.puzzle_identity import PuzzleIdentity
+from solution_engine.attack import AttackState
 
 
 class SyntheticController(ReadOnlyController):
@@ -146,7 +147,14 @@ def main() -> int:
             patch.object(MaaBackend, "read_turn", return_value=BATTLE_PLAYER_TURN),
             patch.object(MaaBackend, "hand_is_expanded", return_value=None),
             patch.object(PuzzleIdentity, "require_title"),
-            patch.object(MaaBackend, "wait_changed",
+            patch.object(MaaBackend, 'wait_attack_ready', side_effect=lambda check, previous:
+                         AttackState(controller.screencap(), None, tuple(range(followers('enemy'))),
+                                     tuple(range(followers('ally'))))),
+            patch.object(MaaBackend, 'wait_attack_result', side_effect=lambda check, before, ms:
+                         mode != 'failure' and progress() == check.index
+                         and (check.enemy_after is None or followers('enemy') == check.enemy_after)
+                         and (check.ally_after is None or followers('ally') == check.ally_after)),
+            patch.object(MaaBackend, 'wait_changed',
                          side_effect=[True, True, mode != "failure", True]),
         ):
             code = worker.main()
